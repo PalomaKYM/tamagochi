@@ -199,6 +199,13 @@
     background: rgba(255,255,255,.4);
   }
 
+  #pipClipButton.selected {
+    filter: grayscale(1);
+    background: #e7e7e7;
+    color: #555;
+    box-shadow: inset 0 0 0 2px #8a8a8a;
+  }
+
   .pet-stage {
     display: grid;
     place-items: center;
@@ -350,12 +357,6 @@
     box-shadow: inset 0 0 0 2px #8a8a8a;
   }
 
-  #calcButton.selected {
-    filter: grayscale(1);
-    background: #e7e7e7;
-    box-shadow: inset 0 0 0 2px #8a8a8a;
-  }
-
   .controls button {
     padding: 9px 13px;
     font-size: 13px;
@@ -443,7 +444,6 @@
   }
 
   .calc-grid .wide { grid-column: span 2; }
-  .calc-grid .equals { background: linear-gradient(135deg, #7c5cff, #ff7fb2); }
 
 </style>
 </head>
@@ -612,7 +612,7 @@
     <input class="calc-screen" id="calcScreen" readonly value="0">
     <div class="calc-grid">
       <button data-calc="C">C</button>
-      <button data-calc="←">←</button>
+      <button data-calc="back">←</button>
       <button data-calc="%">%</button>
       <button data-calc="/">÷</button>
 
@@ -633,7 +633,7 @@
 
       <button data-calc="0">0</button>
       <button data-calc=".">,</button>
-      <button class="wide equals" data-calc="=">=</button>
+      <button class="wide" data-calc="equals">=</button>
     </div>
   </div>
 </aside>
@@ -1169,7 +1169,6 @@ closeButton.addEventListener("click", event => {
   stopMochiMusic();
   if (window.mochiPipWindow && !window.mochiPipWindow.closed) {
     try { window.mochiPipWindow.close(); } catch (error) {}
-    window.mochiPipWindow = null;
   }
   petWindow.remove();
 });
@@ -1203,10 +1202,95 @@ async function openMochiPip() {
     });
 
     window.mochiPipWindow = pipWindow;
+  } catch (error) {
+    console.error(error);
+    bubble.textContent = "No he podido abrir la ventana flotante. Prueba otra vez o usa Chrome/Edge.";
+    speak(bubble.textContent);
+  }
+}
+
+pipButton.addEventListener("click", openMochiPip);
+
+pipToggleButton.addEventListener("click", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  openMochiPip();
+});
+
+pipToggleButton.addEventListener("pointerdown", event => event.stopPropagation());
+
+pipButton.addEventListener("click", async () => {
+  if (!("documentPictureInPicture" in window)) {
+    bubble.textContent = "Tu navegador no permite la ventana flotante real. Prueba Chrome o Edge.";
+    speak(bubble.textContent);
+    return;
+  }
+
+  try {
+    if (window.mochiPipWindow && !window.mochiPipWindow.closed) {
+      window.mochiPipWindow.focus();
+      bubble.textContent = "Mochi ya está flotando. ☁️";
+      speak(bubble.textContent);
+      return;
+    }
+
+    const pipWindow = await window.documentPictureInPicture.requestWindow({
+      width: 270,
+      height: 360,
+      disallowReturnToOpener: true,
+      preferInitialWindowPlacement: true
+    });
+
+    window.mochiPipWindow = pipWindow;
 
   const style = document.createElement("style");
   style.textContent = document.querySelector("style").textContent;
   pipWindow.document.head.append(style);
+
+  const pipExtraStyle = document.createElement("style");
+  pipExtraStyle.textContent = `
+    body {
+      background: linear-gradient(180deg, #bfe9ff 0%, #e7d7ff 48%, #ffe9c7 100%);
+      overflow: hidden;
+    }
+
+    .pet-window {
+      position: static;
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      border: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      overflow: hidden;
+    }
+
+    .pet-bar {
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+
+    .clock {
+      top: 6px;
+      left: 8px;
+      font-size: 9.5px;
+      padding: 3px 7px;
+    }
+
+    .pet-stage { padding: 12px 8px 4px; }
+    .mascot { width: 104px; }
+    .bubble { margin: 2px 10px 10px; min-height: 38px; font-size: 12px; }
+    .controls { margin: 0 8px 8px; gap: 5px; }
+    .accessory-controls button { width: 30px; height: 30px; font-size: 14px; }
+    .mic-controls { margin: 0 8px 10px; }
+    .mic-controls button { min-width: 120px; font-size: 12px; padding: 8px 10px; }
+    .calc-panel { margin: 0 8px 10px; padding: 8px; }
+    .calc-screen { font-size: 15px; padding: 8px; }
+    .calc-grid button { padding: 8px 0; font-size: 13px; }
+    .radio-panel { margin: 0 8px 10px; padding: 8px; }
+    .radio-result { font-size: 11.5px; }
+  `;
+  pipWindow.document.head.append(pipExtraStyle);
 
   const container = document.createElement("div");
   container.className = "pet-window";
@@ -1216,6 +1300,13 @@ async function openMochiPip() {
   container.style.borderRadius = "0";
   container.innerHTML = `
     <div class="clock" id="pipClock"><strong>--:--</strong><br><span>--/--/----</span></div>
+    <div class="pet-bar">
+      <span>Mochi</span>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button class="close" id="pipClipButton" title="Clip de estrella" type="button" style="font-size:12px">📎</button>
+        <button class="close" id="pipClose" aria-label="Cerrar ventana flotante" type="button">✕</button>
+      </div>
+    </div>
     <div class="pet-stage" style="padding-top:18px">
       <svg class="mascot" id="pipMascot" viewBox="0 0 120 120" role="img" aria-label="Mochi">
         <ellipse cx="60" cy="108" rx="30" ry="6" fill="#000" opacity=".08"/>
@@ -1249,7 +1340,6 @@ async function openMochiPip() {
       <button id="pipBow" title="Lazo">🎀</button>
       <button id="pipCrown" title="Corona">👑</button>
       <button id="pipFlowerCrown" title="Corona de flores">🌸</button>
-      <button id="pipStarClip" title="Pin de estrella">⭐</button>
       <button id="pipHalo" title="Aro">😇</button>
       <button id="pipBall" title="Pelota">⚽</button>
       <button id="pipWand" title="Varita">🪄</button>
@@ -1264,6 +1354,36 @@ async function openMochiPip() {
 
   pipWindow.document.body.style.margin = "0";
   pipWindow.document.body.append(container);
+
+  container.querySelector("#pipClose").addEventListener("click", () => {
+    pipWindow.close();
+  });
+
+  const pipClipButton = container.querySelector("#pipClipButton");
+  const pipStarClip = container.querySelector("#pipStarClip");
+  const mainStarClip = document.getElementById("accStarClip");
+  const mainStarClipButton = document.getElementById("starClipButton");
+
+  function updateClipButton() {
+    const visible = pipStarClip.classList.contains("visible");
+    pipClipButton.classList.toggle("selected", visible);
+    pipClipButton.textContent = visible ? "📌" : "📎";
+  }
+
+  pipClipButton.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const visible = pipStarClip.classList.toggle("visible");
+    mainStarClip.classList.toggle("visible", visible);
+    if (mainStarClipButton) mainStarClipButton.classList.toggle("selected", visible);
+
+    updateClipButton();
+    pipSay(visible ? "¡Clip de estrella puesto! ⭐" : "Guardo el clip. 📎");
+  });
+
+  pipClipButton.addEventListener("pointerdown", event => event.stopPropagation());
+  updateClipButton();
 
   const pipMascot = container.querySelector("#pipMascot");
   const pipBubble = container.querySelector("#pipBubble");
@@ -1371,17 +1491,7 @@ async function openMochiPip() {
     bubble.textContent = "No he podido abrir la ventana flotante. Prueba otra vez o usa Chrome/Edge.";
     speak(bubble.textContent);
   }
-}
-
-pipButton.addEventListener("click", openMochiPip);
-
-pipToggleButton.addEventListener("click", event => {
-  event.preventDefault();
-  event.stopPropagation();
-  openMochiPip();
 });
-
-pipToggleButton.addEventListener("pointerdown", event => event.stopPropagation());
 // Calculadora básica
 const calcButton = document.getElementById("calcButton");
 const calcPanel = document.getElementById("calcPanel");
@@ -1392,21 +1502,63 @@ function updateCalcScreen() {
   calcScreen.value = calcExpression || "0";
 }
 
-function safeCalculate(expression) {
-  if (!/^[0-9+\-*/%.()\s]+$/.test(expression)) return null;
-  try {
-    const result = Function('"use strict"; return (' + expression + ')')();
-    if (typeof result !== "number" || !isFinite(result)) return null;
-    return Math.round(result * 1e10) / 1e10;
-  } catch (error) {
-    return null;
+function calculateExpression(expression) {
+  const clean = expression.replace(/\s+/g, "").replace(/,/g, ".");
+
+  if (!clean || !/^[0-9.]+([+\-*/%][0-9.]+)+$/.test(clean)) return null;
+
+  const tokens = clean.match(/\d+\.?\d*|[+\-*/%]/g);
+  if (!tokens || tokens.length < 3) return null;
+
+  const numbers = [];
+  const operators = [];
+
+  for (let i = 0; i < tokens.length; i++) {
+    if (i % 2 === 0) {
+      const number = parseFloat(tokens[i]);
+      if (isNaN(number)) return null;
+      numbers.push(number);
+    } else {
+      operators.push(tokens[i]);
+    }
   }
+
+  for (let i = 0; i < operators.length; i++) {
+    const op = operators[i];
+
+    if (op === "*" || op === "/" || op === "%") {
+      const a = numbers[i];
+      const b = numbers[i + 1];
+      let result;
+
+      if (op === "*") result = a * b;
+      else if (op === "/") result = b === 0 ? null : a / b;
+      else result = b === 0 ? null : a % b;
+
+      if (result === null || !isFinite(result)) return null;
+
+      numbers.splice(i, 2, result);
+      operators.splice(i, 1);
+      i--;
+    }
+  }
+
+  let result = numbers[0];
+
+  for (let i = 0; i < operators.length; i++) {
+    if (operators[i] === "+") result += numbers[i + 1];
+    else if (operators[i] === "-") result -= numbers[i + 1];
+    else return null;
+  }
+
+  if (!isFinite(result)) return null;
+  return Math.round(result * 1e10) / 1e10;
 }
 
 calcButton.addEventListener("click", () => {
   const hidden = calcPanel.classList.toggle("hidden");
   calcButton.classList.toggle("selected", !hidden);
-  say(hidden ? "Guardo la calculadora. 🧮" : "Calculadora lista. 🧮");
+  say(hidden ? "Guardo la calculadora." : "Calculadora lista.");
 });
 
 document.querySelectorAll("[data-calc]").forEach(button => {
@@ -1415,24 +1567,30 @@ document.querySelectorAll("[data-calc]").forEach(button => {
 
     if (key === "C") {
       calcExpression = "";
-    } else if (key === "←") {
+    } else if (key === "back") {
       calcExpression = calcExpression.slice(0, -1);
-    } else if (key === "=") {
-      const result = safeCalculate(calcExpression);
+    } else if (key === "equals") {
+      const result = calculateExpression(calcExpression);
+
       if (result === null) {
         calcExpression = "";
         calcScreen.value = "Error";
-        say("No puedo calcular eso. Prueba otra operación. 🧮");
+        say("No puedo calcular eso. Prueba otra operación.");
         return;
       }
+
       calcExpression = String(result);
-      say("El resultado es " + result + ". 🧮");
+      say("El resultado es " + result + ".");
     } else {
-      if ("+-*/%".includes(key) && /\s[+\-*/%]\s$/.test(calcExpression)) {
-        calcExpression = calcExpression.slice(0, -3);
+      if ("+-*/%".includes(key)) {
+        if (calcExpression === "" && key !== "-") return;
+
+        if (/[+\-*/%]$/.test(calcExpression)) {
+          calcExpression = calcExpression.slice(0, -1);
+        }
       }
-      calcExpression += key === "%" ? "%" : " " + key + " ";
-      calcExpression = calcExpression.replace(/\s+/g, " ").trim();
+
+      calcExpression += key;
     }
 
     updateCalcScreen();
