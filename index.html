@@ -406,6 +406,92 @@
     .mascot { animation: none; }
   }
 
+  .alarm-panel {
+    margin: 0 14px 14px;
+    padding: 14px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #fff6fb, #f3efff);
+    border: 1px solid #e6d9ff;
+    box-shadow: 0 10px 24px rgba(138, 107, 255, .12);
+  }
+
+  .alarm-panel.hidden { display: none; }
+
+  .alarm-title {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #000;
+  }
+
+  .alarm-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .alarm-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 10px;
+    border-radius: 12px;
+    border: 1px solid #d8ccff;
+    background: white;
+    color: #3a3350;
+    font-size: 13px;
+  }
+
+  .alarm-add {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 13px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #8a6bff, #ff7fb2);
+  }
+
+  .alarm-list {
+    margin-top: 9px;
+    display: grid;
+    gap: 6px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+
+  .alarm-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: white;
+    border: 1px solid #e6d9ff;
+    font-size: 12.5px;
+  }
+
+  .alarm-item strong {
+    color: #6a5acd;
+  }
+
+  .alarm-item button {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-size: 12px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.25);
+  }
+
+  .mascot.alarm {
+    animation: alarmShake .12s linear infinite;
+    filter: drop-shadow(0 0 8px rgba(255, 70, 70, .8));
+  }
+
+  @keyframes alarmShake {
+    0%, 100% { transform: translateX(-7px) rotate(-2deg); }
+    50% { transform: translateX(7px) rotate(2deg); }
+  }
+
   .calc-panel {
     margin: 0 14px 14px;
     padding: 12px;
@@ -584,6 +670,7 @@
     <button id="sunglassesButton" title="Gafas de sol">🕶️</button>
     <button id="balloonButton" title="Globo">🎈</button>
     <button id="heartBalloonButton" title="Globo de corazón">💗</button>
+    <button id="alarmButton" title="Alarmas">⏰</button>
     <button id="glassesButton" title="Gafas">👓</button>
     <button id="calcButton" title="Calculadora">🧮</button>
     <button id="scarfButton" title="Bufanda">🧣</button>
@@ -606,6 +693,16 @@
 
   <div class="controls mic-controls">
     <button id="micButton">🎤 Hablar</button>
+  </div>
+
+  <div class="alarm-panel hidden" id="alarmPanel">
+    <h4 class="alarm-title">⏰ Alarmas</h4>
+    <div class="alarm-form">
+      <input id="alarmTime" type="time" aria-label="Hora de la alarma">
+      <input id="alarmName" placeholder="Nombre bonito" aria-label="Nombre de la alarma">
+    </div>
+    <button id="addAlarm" class="alarm-add">Añadir nueva alarma</button>
+    <div id="alarmList" class="alarm-list"></div>
   </div>
 
   <div class="calc-panel hidden" id="calcPanel">
@@ -706,9 +803,6 @@ const answers = [
 if ("speechSynthesis" in window) {
   speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
 }
-
-// Pega aquí tu clave gratuita de Gemini de Google AI Studio.
-const GEMINI_API_KEY = "PEGA_AQUI_TU_CLAVE_DE_GEMINI";
 
 const mascot = document.getElementById("mascot");
 const bubble = document.getElementById("bubble");
@@ -992,7 +1086,7 @@ micButton.addEventListener("click", () => {
     say("Te escucho… 🎤");
   };
 
-  recognition.onresult = async event => {
+  recognition.onresult = event => {
     const heard = event.results[0][0].transcript.trim();
     const lower = heard.toLowerCase();
     let reply;
@@ -1025,42 +1119,15 @@ micButton.addEventListener("click", () => {
       document.getElementById("radioStopButton").click();
       reply = "Radio parada. 🔇";
     }
-    else {
-      bubble.textContent = "Pensando…";
-      micButton.textContent = "🎤 Pensando…";
-
-      try {
-        const response = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(GEMINI_API_KEY),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{
-                role: "user",
-                parts: [{
-                  text: "Eres Mochi, una mascota virtual dulce, cariñosa y tranquila. Responde siempre en español, de forma muy breve, cálida y natural. Usa como máximo dos frases.\n\nLo que ha dicho la usuaria: " + heard
-                }]
-              }],
-              generationConfig: { temperature: 0.7, maxOutputTokens: 120 }
-            })
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error && data.error.message ? data.error.message : "No he podido hablar con Gemini.");
-        }
-
-        const candidate = data.candidates && data.candidates[0];
-        const parts = candidate && candidate.content && candidate.content.parts;
-        reply = parts && parts[0] && parts[0].text ? parts[0].text.trim() : "No he podido pensar una respuesta ahora mismo.";
-      } catch (error) {
-        console.error(error);
-        reply = "No he podido hablar con Gemini. Comprueba tu conexión o inténtalo otra vez.";
-      }
+    else if (
+      lower.includes("qué puedes responder") ||
+      lower.includes("que puedes responder") ||
+      lower.includes("qué sabes") ||
+      lower.includes("que sabes")
+    ) {
+      reply = "Puedo responder a hola, baila, agua, cansada, triste, lazo, corona, gafas, bufanda, radio, parar la radio y alarmas. 💛";
     }
+    else reply = answers[Math.floor(Math.random() * answers.length)];
 
     say(reply);
   };
@@ -1420,6 +1487,93 @@ pipToggleButton.addEventListener("click", event => {
 });
 
 pipToggleButton.addEventListener("pointerdown", event => event.stopPropagation());
+// Alarmas de Mochi
+const alarmPanel = document.getElementById("alarmPanel");
+const alarmButton = document.getElementById("alarmButton");
+const alarmTimeInput = document.getElementById("alarmTime");
+const alarmNameInput = document.getElementById("alarmName");
+const alarmList = document.getElementById("alarmList");
+let alarms = [];
+let alarmRinging = false;
+let alarmBeepTimer = null;
+let alarmSayTimer = null;
+
+alarmButton.addEventListener("click", () => {
+  const hidden = alarmPanel.classList.toggle("hidden");
+  alarmButton.classList.toggle("selected", !hidden);
+  say(hidden ? "Guardo las alarmas. ⏰" : "Alarmas listas. ⏰");
+});
+
+document.getElementById("addAlarm").addEventListener("click", () => {
+  const time = alarmTimeInput.value;
+  const name = alarmNameInput.value.trim() || "Alarma";
+  if (!time) return;
+  alarms.push({ time, name });
+  renderAlarms();
+  say(`Alarma guardada para las ${time}. ⏰`);
+});
+
+function renderAlarms() {
+  alarmList.innerHTML = "";
+  alarms.forEach((alarm, index) => {
+    const item = document.createElement("div");
+    item.className = "alarm-item";
+    item.innerHTML = `<span>${alarm.time} · ${alarm.name}</span>`;
+    const remove = document.createElement("button");
+    remove.textContent = "✕";
+    remove.addEventListener("click", () => {
+      alarms.splice(index, 1);
+      renderAlarms();
+    });
+    item.append(remove);
+    alarmList.append(item);
+  });
+}
+
+function stopAlarm() {
+  alarmRinging = false;
+  mascot.classList.remove("alarm");
+  if (alarmBeepTimer) clearInterval(alarmBeepTimer);
+  if (alarmSayTimer) clearInterval(alarmSayTimer);
+  alarmBeepTimer = null;
+  alarmSayTimer = null;
+}
+
+function checkAlarms() {
+  if (alarmRinging || !alarms.length) return;
+  const now = new Date();
+  const current = now.toTimeString().slice(0, 5);
+  const alarm = alarms.find(a => a.time === current);
+  if (!alarm) return;
+
+  alarmRinging = true;
+  mascot.classList.add("alarm");
+  say(`¡Alarma! ${alarm.name}. ⏰`);
+
+  alarmSayTimer = setInterval(() => {
+    say(`¡Alarma! ${alarm.name}. ⏰`);
+  }, 1200);
+
+  alarmBeepTimer = setInterval(() => {
+    if ("AudioContext" in window || "webkitAudioContext" in window) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.value = 1040;
+      gain.gain.setValueAtTime(.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .25);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + .25);
+    }
+  }, 600);
+
+  mascot.addEventListener("mouseenter", stopAlarm, { once: true });
+}
+
+setInterval(checkAlarms, 1000);
+
 // Calculadora básica
 const calcButton = document.getElementById("calcButton");
 const calcPanel = document.getElementById("calcPanel");
@@ -1431,14 +1585,69 @@ function updateCalcScreen() {
 }
 
 function safeCalculate(expression) {
-  if (!/^[0-9+\-*/%.()\s]+$/.test(expression)) return null;
-  try {
-    const result = Function('"use strict"; return (' + expression + ')')();
-    if (typeof result !== "number" || !isFinite(result)) return null;
-    return Math.round(result * 1e10) / 1e10;
-  } catch (error) {
-    return null;
+  const clean = String(expression)
+    .replace(/,/g, ".")
+    .replace(/\s+/g, "")
+    .trim();
+
+  if (!clean) return null;
+
+  const tokens = clean.match(/\d+(?:\.\d+)?|[+\-*/%]/g);
+  if (!tokens) return null;
+
+  let index = 0;
+
+  function readNumber() {
+    if (tokens[index] === "-") {
+      index++;
+      const value = readNumber();
+      return value === null ? null : -value;
+    }
+    const token = tokens[index];
+    if (token === undefined || /[+\-*/%]/.test(token)) return null;
+    index++;
+    return parseFloat(token);
   }
+
+  function readPercent() {
+    let value = readNumber();
+    if (value === null) return null;
+    while (tokens[index] === "%") {
+      index++;
+      value = value / 100;
+    }
+    return value;
+  }
+
+  function readMultiplication() {
+    let value = readPercent();
+    if (value === null) return null;
+    while (tokens[index] === "*" || tokens[index] === "/") {
+      const operator = tokens[index];
+      index++;
+      const next = readPercent();
+      if (next === null) return null;
+      value = operator === "*" ? value * next : value / next;
+    }
+    return value;
+  }
+
+  function readAddition() {
+    let value = readMultiplication();
+    if (value === null) return null;
+    while (tokens[index] === "+" || tokens[index] === "-") {
+      const operator = tokens[index];
+      index++;
+      const next = readMultiplication();
+      if (next === null) return null;
+      value = operator === "+" ? value + next : value - next;
+    }
+    return value;
+  }
+
+  const result = readAddition();
+  if (result === null || index !== tokens.length || !isFinite(result)) return null;
+  return Math.round(result * 1e10) / 1e10;
 }
 
 calcButton.addEventListener("click", () => {
