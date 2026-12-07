@@ -264,6 +264,115 @@
     min-width: 150px;
   }
 
+  .alarm-popup {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 40;
+    width: min(320px, calc(100% - 20px));
+    padding: 12px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 1px solid #e2d9ff;
+    box-shadow: 0 18px 45px rgba(70, 50, 120, .25);
+  }
+
+  .alarm-popup.hidden {
+    display: none;
+  }
+
+  .alarm-popup-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .alarm-popup-head h4 {
+    margin: 0;
+    font-size: 14px;
+    color: #3a3350;
+  }
+
+  .alarm-popup-head button {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.25);
+    color: white;
+    font-size: 13px;
+  }
+
+  .alarm-form {
+    display: grid;
+    gap: 6px;
+  }
+
+  .alarm-form input,
+  .alarm-form button {
+    width: 100%;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #d8ccff;
+    font-size: 12.5px;
+    box-sizing: border-box;
+  }
+
+  .alarm-form input {
+    background: white;
+    color: #3a3350;
+  }
+
+  .alarm-form button {
+    background: linear-gradient(135deg, #8a6bff, #ff7fb2);
+    color: white;
+    font-weight: 700;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .alarm-list {
+    margin-top: 8px;
+    display: grid;
+    gap: 6px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+
+  .alarm-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: #f4f0ff;
+    border: 1px solid #e2d9ff;
+    font-size: 12.5px;
+    color: #3a3350;
+  }
+
+  .alarm-item button {
+    padding: 4px 8px;
+    font-size: 11px;
+    border-radius: 999px;
+  }
+
+  .alarm-ringing {
+    animation: alarmShake .18s ease-in-out infinite, alarmFlash .5s steps(2, jump-none) infinite;
+  }
+
+  @keyframes alarmShake {
+    0%, 100% { transform: translateX(-10px) rotate(-8deg) scale(1.05); }
+    50% { transform: translateX(10px) rotate(8deg) scale(1.08); }
+  }
+
+  @keyframes alarmFlash {
+    0%, 100% { filter: drop-shadow(0 0 14px rgba(255, 0, 60, .95)); }
+    50% { filter: drop-shadow(0 0 14px rgba(255, 255, 255, .95)); }
+  }
+
   .radio-panel.hidden { display: none; }
 
   .radio-panel {
@@ -406,98 +515,17 @@
     .mascot { animation: none; }
   }
 
-  .alarm-panel {
-    margin: 0 14px 14px;
-    padding: 14px;
-    border-radius: 20px;
-    background: linear-gradient(160deg, #fff6fb, #f3efff);
-    border: 1px solid #e6d9ff;
-    box-shadow: 0 10px 24px rgba(138, 107, 255, .12);
-  }
-
-  .alarm-panel.hidden { display: none; }
-
-  .alarm-title {
-    margin: 0 0 10px;
-    font-size: 14px;
-    color: #000;
-  }
-
-  .alarm-form {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 8px;
-  }
-
-  .alarm-form input {
-    flex: 1;
-    min-width: 0;
-    padding: 9px 10px;
-    border-radius: 12px;
-    border: 1px solid #d8ccff;
-    background: white;
-    color: #3a3350;
-    font-size: 13px;
-  }
-
-  .alarm-add {
-    width: 100%;
-    padding: 9px 12px;
-    font-size: 13px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #8a6bff, #ff7fb2);
-  }
-
-  .alarm-list {
-    margin-top: 9px;
-    display: grid;
-    gap: 6px;
-    max-height: 150px;
-    overflow-y: auto;
-  }
-
-  .alarm-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 10px;
-    border-radius: 12px;
-    background: white;
-    border: 1px solid #e6d9ff;
-    font-size: 12.5px;
-  }
-
-  .alarm-item strong {
-    color: #6a5acd;
-  }
-
-  .alarm-item button {
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    font-size: 12px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.25);
-  }
-
-  .mascot.alarm {
-    animation: alarmShake .12s linear infinite;
-    filter: drop-shadow(0 0 8px rgba(255, 70, 70, .8));
-  }
-
-  @keyframes alarmShake {
-    0%, 100% { transform: translateX(-7px) rotate(-2deg); }
-    50% { transform: translateX(7px) rotate(2deg); }
-  }
-
   .calc-panel {
-    margin: 0 14px 14px;
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 45;
+    width: min(320px, calc(100% - 20px));
     padding: 12px;
     border-radius: 18px;
     background: #f4f0ff;
     border: 1px solid #e2d9ff;
+    box-shadow: 0 18px 45px rgba(70, 50, 120, .25);
   }
 
   .calc-panel.hidden { display: none; }
@@ -695,13 +723,18 @@
     <button id="micButton">🎤 Hablar</button>
   </div>
 
-  <div class="alarm-panel hidden" id="alarmPanel">
-    <h4 class="alarm-title">⏰ Alarmas</h4>
-    <div class="alarm-form">
-      <input id="alarmTime" type="time" aria-label="Hora de la alarma">
-      <input id="alarmName" placeholder="Nombre bonito" aria-label="Nombre de la alarma">
+  <div class="alarm-popup hidden" id="alarmPanel">
+    <div class="alarm-popup-head">
+      <h4>⏰ Alarmas</h4>
+      <button id="closeAlarmPanel" type="button">✕</button>
     </div>
-    <button id="addAlarm" class="alarm-add">Añadir nueva alarma</button>
+
+    <div class="alarm-form">
+      <input id="alarmTime" type="time">
+      <input id="alarmName" type="text" placeholder="Nombre de la alarma">
+      <button id="addAlarmButton">Añadir nueva alarma</button>
+    </div>
+
     <div id="alarmList" class="alarm-list"></div>
   </div>
 
@@ -803,6 +836,7 @@ const answers = [
 if ("speechSynthesis" in window) {
   speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
 }
+
 
 const mascot = document.getElementById("mascot");
 const bubble = document.getElementById("bubble");
@@ -1086,7 +1120,7 @@ micButton.addEventListener("click", () => {
     say("Te escucho… 🎤");
   };
 
-  recognition.onresult = event => {
+  recognition.onresult = async event => {
     const heard = event.results[0][0].transcript.trim();
     const lower = heard.toLowerCase();
     let reply;
@@ -1125,9 +1159,11 @@ micButton.addEventListener("click", () => {
       lower.includes("qué sabes") ||
       lower.includes("que sabes")
     ) {
-      reply = "Puedo responder a hola, baila, agua, cansada, triste, lazo, corona, gafas, bufanda, radio, parar la radio y alarmas. 💛";
+      reply = "Puedo responder a hola, baila, agua, cansada, triste, lazo, corona, gafas, bufanda, radio, parar la radio, alarmas, calculadora y ventana flotante. 💛";
     }
-    else reply = answers[Math.floor(Math.random() * answers.length)];
+    else {
+      reply = answers[Math.floor(Math.random() * answers.length)];
+    }
 
     say(reply);
   };
@@ -1365,6 +1401,59 @@ async function openMochiPip() {
       <button id="pipGlasses" title="Gafas">👓</button>
       <button id="pipScarf" title="Bufanda">🧣</button>
     </div>
+
+    <div class="pip-extra">
+      <div class="pip-tools">
+        <button id="pipCalcToggle" title="Calculadora">🧮</button>
+        <button id="pipRadioToggle" title="Radio">📻</button>
+        <button id="pipMicButton" title="Hablar con Mochi">🎤</button>
+      </div>
+
+      <div class="calc-panel hidden" id="pipCalcPanel">
+        <input class="calc-screen" id="pipCalcScreen" readonly value="0">
+        <div class="calc-grid">
+          <button data-pip-calc="C">C</button>
+          <button data-pip-calc="back">←</button>
+          <button data-pip-calc="%">%</button>
+          <button data-pip-calc="/">÷</button>
+          <button data-pip-calc="7">7</button>
+          <button data-pip-calc="8">8</button>
+          <button data-pip-calc="9">9</button>
+          <button data-pip-calc="*">×</button>
+          <button data-pip-calc="4">4</button>
+          <button data-pip-calc="5">5</button>
+          <button data-pip-calc="6">6</button>
+          <button data-pip-calc="-">−</button>
+          <button data-pip-calc="1">1</button>
+          <button data-pip-calc="2">2</button>
+          <button data-pip-calc="3">3</button>
+          <button data-pip-calc="+">+</button>
+          <button data-pip-calc="0">0</button>
+          <button data-pip-calc=".">.</button>
+          <button class="wide equals" data-pip-calc="=">=</button>
+        </div>
+      </div>
+
+      <div class="radio-panel hidden" id="pipRadioPanel">
+        <h4>📻 Radio online</h4>
+        <div class="radio-search">
+          <input id="pipRadioQuery" placeholder="Busca una emisora" autocomplete="off">
+          <button id="pipRadioSearchButton">Buscar</button>
+        </div>
+        <div class="radio-results" id="pipRadioResults">
+          <div class="radio-empty">Busca pop, rock, flamenco o el nombre de una emisora.</div>
+        </div>
+        <div class="radio-controls">
+          <button id="pipRadioStopButton">⏹️ Parar</button>
+          <button id="pipRadioVolumeDown">🔉</button>
+          <button id="pipRadioVolumeUp">🔊</button>
+        </div>
+      </div>
+
+      <div class="controls mic-controls">
+        <button id="pipMicButtonMain">🎤 Hablar</button>
+      </div>
+    </div>
   `;
 
   pipWindow.document.body.style.margin = "0";
@@ -1428,6 +1517,226 @@ async function openMochiPip() {
     });
   }
 
+  // Calculadora, radio y micrófono de la ventana flotante
+  const pipCalcToggle = container.querySelector("#pipCalcToggle");
+  const pipCalcPanel = container.querySelector("#pipCalcPanel");
+  const pipCalcScreen = container.querySelector("#pipCalcScreen");
+  const pipRadioToggle = container.querySelector("#pipRadioToggle");
+  const pipRadioPanel = container.querySelector("#pipRadioPanel");
+  const pipRadioQuery = container.querySelector("#pipRadioQuery");
+  const pipRadioResults = container.querySelector("#pipRadioResults");
+  const pipRadioSearchButton = container.querySelector("#pipRadioSearchButton");
+  const pipRadioStopButton = container.querySelector("#pipRadioStopButton");
+  const pipRadioVolumeUp = container.querySelector("#pipRadioVolumeUp");
+  const pipRadioVolumeDown = container.querySelector("#pipRadioVolumeDown");
+  const pipMicButton = container.querySelector("#pipMicButton");
+  const pipMicButtonMain = container.querySelector("#pipMicButtonMain");
+
+  let pipCalcExpression = "";
+
+  function pipUpdateCalc() {
+    pipCalcScreen.value = pipCalcExpression || "0";
+  }
+
+  function pipSafeCalculate(expression) {
+    if (!/^[0-9+\-*/.() %]+$/.test(expression)) return null;
+    try {
+      const result = Function('"use strict"; return (' + expression.replace(/%/g, "/100") + ')')();
+      if (typeof result !== "number" || !isFinite(result)) return null;
+      return Math.round(result * 1e10) / 1e10;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  pipCalcToggle.addEventListener("click", () => {
+    const hidden = pipCalcPanel.classList.toggle("hidden");
+    pipCalcToggle.classList.toggle("selected", !hidden);
+    if (!hidden) pipUpdateCalc();
+  });
+
+  container.querySelectorAll("[data-pip-calc]").forEach(button => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.pipCalc;
+
+      if (key === "C") pipCalcExpression = "";
+      else if (key === "back") pipCalcExpression = pipCalcExpression.slice(0, -1);
+      else if (key === "=") {
+        const result = pipSafeCalculate(pipCalcExpression);
+        if (result === null) {
+          pipCalcScreen.value = "Error";
+          pipSay("No puedo calcular eso. Prueba otra operación.");
+          return;
+        }
+        pipCalcExpression = String(result);
+        pipSay(`El resultado es ${result}.`);
+      }
+      else if ("+-*/".includes(key) && /[+\-*/]\s*$/.test(pipCalcExpression)) {
+        pipCalcExpression = pipCalcExpression.slice(0, -1) + key;
+      }
+      else pipCalcExpression += key;
+
+      pipUpdateCalc();
+    });
+  });
+
+  pipRadioToggle.addEventListener("click", () => {
+    const hidden = pipRadioPanel.classList.toggle("hidden");
+    pipRadioToggle.classList.toggle("selected", !hidden);
+  });
+
+  async function pipSearchRadio() {
+    const query = pipRadioQuery.value.trim();
+    if (!query) return;
+
+    pipRadioResults.innerHTML = '<div class="radio-empty">Buscando emisoras…</div>';
+
+    try {
+      const url = `https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(query)}&limit=8&hidebroken=true&order=votes&reverse=true`;
+      const response = await fetch(url);
+
+      if (!response.ok) throw new Error("No se pudo buscar");
+
+      const stations = await response.json();
+
+      if (!stations.length) {
+        pipRadioResults.innerHTML = '<div class="radio-empty">No he encontrado emisoras con ese nombre.</div>';
+        return;
+      }
+
+      pipRadioResults.innerHTML = "";
+
+      stations.forEach(station => {
+        const button = document.createElement("button");
+        button.className = "radio-result";
+        button.type = "button";
+        button.innerHTML = `<span>${station.name}</span><small>${station.country || ""}</small>`;
+
+        button.addEventListener("click", () => {
+          if (!station.url_resolved && !station.url) return;
+          radioAudio.pause();
+          radioAudio.src = station.url_resolved || station.url;
+          radioAudio.volume = radioVolume;
+          radioAudio.play().then(() => {
+            pipSay(`Pongo ${station.name}.`);
+          }).catch(() => {
+            pipSay("Esta emisora no se puede reproducir aquí. Prueba otra.");
+          });
+        });
+
+        pipRadioResults.append(button);
+      });
+    } catch (error) {
+      pipRadioResults.innerHTML = '<div class="radio-empty">No he podido buscar emisoras ahora mismo. Comprueba tu conexión.</div>';
+    }
+  }
+
+  pipRadioSearchButton.addEventListener("click", pipSearchRadio);
+  pipRadioQuery.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      pipSearchRadio();
+    }
+  });
+
+  pipRadioStopButton.addEventListener("click", () => {
+    radioAudio.pause();
+    radioAudio.src = "";
+    pipSay("Radio parada. 🔇");
+  });
+
+  pipRadioVolumeUp.addEventListener("click", () => {
+    radioVolume = Math.min(1, radioVolume + .1);
+    radioAudio.volume = radioVolume;
+    pipSay(`Subo la radio al ${Math.round(radioVolume * 100)} por ciento.`);
+  });
+
+  pipRadioVolumeDown.addEventListener("click", () => {
+    radioVolume = Math.max(0, radioVolume - .1);
+    radioAudio.volume = radioVolume;
+    pipSay(`Bajo la radio al ${Math.round(radioVolume * 100)} por ciento.`);
+  });
+
+  function pipStartListening() {
+    if (!("SpeechRecognition" in window) && !("webkitSpeechRecognition" in window)) {
+      pipSay("Tu navegador no permite usar el micrófono aquí.");
+      return;
+    }
+
+    if (listening && recognition) {
+      recognition.stop();
+      return;
+    }
+
+    recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = "es-ES";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      listening = true;
+      pipMicButtonMain.textContent = "🎤 Escuchando…";
+      pipSay("Te escucho… 🎤");
+    };
+
+    recognition.onresult = async event => {
+      const heard = event.results[0][0].transcript.trim();
+      const lower = heard.toLowerCase();
+      let reply;
+
+      if (lower.includes("baila") || lower.includes("baile")) {
+        dancing = true;
+        mascot.classList.add("dancing");
+        pipMascot.classList.add("dancing");
+        pipSay("¡A bailar! 💃");
+        setTimeout(() => {
+          dancing = false;
+          mascot.classList.remove("dancing");
+          pipMascot.classList.remove("dancing");
+          pipSay("Mochi se queda tranquilita. ☁️");
+        }, 4000);
+        reply = "¡A bailar! 💃";
+      }
+      else if (lower.includes("radio")) {
+        pipRadioQuery.value = lower.replace(/.*radio(?: de| con)?/, "").trim() || "pop";
+        pipSearchRadio();
+        reply = "Buscando emisoras de radio. 📻";
+      }
+      else if (lower.includes("para la radio") || lower.includes("para música")) {
+        radioAudio.pause();
+        radioAudio.src = "";
+        reply = "Radio parada. 🔇";
+      }
+      else {
+        const wasRadioPlaying = false;
+      reply = answers[Math.floor(Math.random() * answers.length)];
+
+      if (wasRadioPlaying) radioAudio.pause();
+
+        pipBubble.textContent = "Pensando…";
+        pipMicButtonMain.textContent = "🎤 Pensando…";
+
+        reply = answers[Math.floor(Math.random() * answers.length)];
+      }
+
+      pipSay(reply);
+    };
+
+    recognition.onerror = () => {
+      pipSay("No he podido escucharte bien. Inténtalo otra vez. 🎤");
+    };
+
+    recognition.onend = () => {
+      listening = false;
+      pipMicButtonMain.textContent = "🎤 Hablar";
+    };
+
+    recognition.start();
+  }
+
+  pipMicButton.addEventListener("click", pipStartListening);
+  pipMicButtonMain.addEventListener("click", pipStartListening);
+
   pipWindow.document.addEventListener("mousemove", event => {
     const dancingNow = pipNearEar(event);
     if (dancingNow !== pipDancing) {
@@ -1487,93 +1796,6 @@ pipToggleButton.addEventListener("click", event => {
 });
 
 pipToggleButton.addEventListener("pointerdown", event => event.stopPropagation());
-// Alarmas de Mochi
-const alarmPanel = document.getElementById("alarmPanel");
-const alarmButton = document.getElementById("alarmButton");
-const alarmTimeInput = document.getElementById("alarmTime");
-const alarmNameInput = document.getElementById("alarmName");
-const alarmList = document.getElementById("alarmList");
-let alarms = [];
-let alarmRinging = false;
-let alarmBeepTimer = null;
-let alarmSayTimer = null;
-
-alarmButton.addEventListener("click", () => {
-  const hidden = alarmPanel.classList.toggle("hidden");
-  alarmButton.classList.toggle("selected", !hidden);
-  say(hidden ? "Guardo las alarmas. ⏰" : "Alarmas listas. ⏰");
-});
-
-document.getElementById("addAlarm").addEventListener("click", () => {
-  const time = alarmTimeInput.value;
-  const name = alarmNameInput.value.trim() || "Alarma";
-  if (!time) return;
-  alarms.push({ time, name });
-  renderAlarms();
-  say(`Alarma guardada para las ${time}. ⏰`);
-});
-
-function renderAlarms() {
-  alarmList.innerHTML = "";
-  alarms.forEach((alarm, index) => {
-    const item = document.createElement("div");
-    item.className = "alarm-item";
-    item.innerHTML = `<span>${alarm.time} · ${alarm.name}</span>`;
-    const remove = document.createElement("button");
-    remove.textContent = "✕";
-    remove.addEventListener("click", () => {
-      alarms.splice(index, 1);
-      renderAlarms();
-    });
-    item.append(remove);
-    alarmList.append(item);
-  });
-}
-
-function stopAlarm() {
-  alarmRinging = false;
-  mascot.classList.remove("alarm");
-  if (alarmBeepTimer) clearInterval(alarmBeepTimer);
-  if (alarmSayTimer) clearInterval(alarmSayTimer);
-  alarmBeepTimer = null;
-  alarmSayTimer = null;
-}
-
-function checkAlarms() {
-  if (alarmRinging || !alarms.length) return;
-  const now = new Date();
-  const current = now.toTimeString().slice(0, 5);
-  const alarm = alarms.find(a => a.time === current);
-  if (!alarm) return;
-
-  alarmRinging = true;
-  mascot.classList.add("alarm");
-  say(`¡Alarma! ${alarm.name}. ⏰`);
-
-  alarmSayTimer = setInterval(() => {
-    say(`¡Alarma! ${alarm.name}. ⏰`);
-  }, 1200);
-
-  alarmBeepTimer = setInterval(() => {
-    if ("AudioContext" in window || "webkitAudioContext" in window) {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "square";
-      osc.frequency.value = 1040;
-      gain.gain.setValueAtTime(.25, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .25);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + .25);
-    }
-  }, 600);
-
-  mascot.addEventListener("mouseenter", stopAlarm, { once: true });
-}
-
-setInterval(checkAlarms, 1000);
-
 // Calculadora básica
 const calcButton = document.getElementById("calcButton");
 const calcPanel = document.getElementById("calcPanel");
@@ -1592,6 +1814,7 @@ function safeCalculate(expression) {
 
   if (!clean) return null;
 
+  // Calculadora segura: suma, resta, multiplicación, división y porcentaje.
   const tokens = clean.match(/\d+(?:\.\d+)?|[+\-*/%]/g);
   if (!tokens) return null;
 
@@ -1650,6 +1873,20 @@ function safeCalculate(expression) {
   return Math.round(result * 1e10) / 1e10;
 }
 
+const alarmPanel = document.getElementById("alarmPanel");
+const alarmButton = document.getElementById("alarmButton");
+
+alarmButton.addEventListener("click", () => {
+  const hidden = alarmPanel.classList.toggle("hidden");
+  alarmButton.classList.toggle("selected", !hidden);
+  say(hidden ? "Guardo las alarmas. ⏰" : "Alarmas listas. ⏰");
+});
+
+document.getElementById("closeAlarmPanel").addEventListener("click", () => {
+  alarmPanel.classList.add("hidden");
+  alarmButton.classList.remove("selected");
+});
+
 calcButton.addEventListener("click", () => {
   const hidden = calcPanel.classList.toggle("hidden");
   calcButton.classList.toggle("selected", !hidden);
@@ -1673,13 +1910,14 @@ document.querySelectorAll("[data-calc]").forEach(button => {
         return;
       }
       calcExpression = String(result);
-      say("El resultado es " + result + ". 🧮");
+      say("El resultado es " + result + ".");
     } else {
-      if ("+-*/%".includes(key) && /\s[+\-*/%]\s$/.test(calcExpression)) {
-        calcExpression = calcExpression.slice(0, -3);
+      if ("+-*/%".includes(key)) {
+        calcExpression = calcExpression.replace(/\s*[+\-*/%]\s*$/, "");
+        calcExpression += key;
+      } else {
+        calcExpression += key;
       }
-      calcExpression += key === "%" ? "%" : " " + key + " ";
-      calcExpression = calcExpression.replace(/\s+/g, " ").trim();
     }
 
     updateCalcScreen();
@@ -1687,6 +1925,129 @@ document.querySelectorAll("[data-calc]").forEach(button => {
 });
 
 updateCalcScreen();
+
+// Alarmas de Mochi
+const alarmTimeInput = document.getElementById("alarmTime");
+const alarmNameInput = document.getElementById("alarmName");
+const addAlarmButton = document.getElementById("addAlarmButton");
+const alarmList = document.getElementById("alarmList");
+let alarms = [];
+let ringingAlarm = null;
+
+function updateAlarmList() {
+  alarmList.innerHTML = "";
+
+  if (!alarms.length) {
+    alarmList.innerHTML = '<div class="radio-empty">Todavía no tienes alarmas.</div>';
+    return;
+  }
+
+  alarms.forEach(alarm => {
+    const item = document.createElement("div");
+    item.className = "alarm-item";
+    item.innerHTML = `<span>⏰ <strong>${alarm.time}</strong> — ${alarm.name}</span>`;
+    const remove = document.createElement("button");
+    remove.textContent = "Borrar";
+    remove.type = "button";
+    remove.addEventListener("click", () => {
+      alarms = alarms.filter(current => current.id !== alarm.id);
+      updateAlarmList();
+    });
+    item.append(remove);
+    alarmList.append(item);
+  });
+}
+
+addAlarmButton.addEventListener("click", () => {
+  const time = alarmTimeInput.value;
+  const name = alarmNameInput.value.trim() || "Alarma";
+
+  if (!time) {
+    say("Elige una hora para la alarma. ⏰");
+    return;
+  }
+
+  alarms.push({
+    id: Date.now(),
+    time,
+    name,
+    triggered: false
+  });
+
+  alarmNameInput.value = "";
+  alarmTimeInput.value = "";
+  updateAlarmList();
+  say(`Alarma puesta para las ${time}. Se llama ${name}. Puedes añadir otra si quieres.`);
+});
+
+function checkAlarms() {
+  const now = new Date();
+  const currentTime = now.toLocaleTimeString("es-ES", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+
+  alarms.forEach(alarm => {
+    if (!alarm.triggered && alarm.time === currentTime) {
+      alarm.triggered = true;
+      ringingAlarm = alarm;
+      mascot.classList.add("alarm-ringing");
+    }
+  });
+
+  if (ringingAlarm) {
+    const nowTime = Date.now();
+
+    if (!checkAlarms.lastBeep || nowTime - checkAlarms.lastBeep > 600) {
+      checkAlarms.lastBeep = nowTime;
+
+      try {
+        if (!musicContext) musicContext = new (window.AudioContext || window.webkitAudioContext)();
+        if (musicContext.state === "suspended") musicContext.resume();
+
+        const beep = musicContext.createOscillator();
+        const beepGain = musicContext.createGain();
+        beep.type = "square";
+        beep.frequency.value = 1200;
+        beepGain.gain.setValueAtTime(.18, musicContext.currentTime);
+        beepGain.gain.exponentialRampToValueAtTime(.001, musicContext.currentTime + .18);
+        beep.connect(beepGain).connect(musicContext.destination);
+        beep.start();
+        beep.stop(musicContext.currentTime + .18);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    if (!checkAlarms.lastSpeak || nowTime - checkAlarms.lastSpeak > 1200) {
+      checkAlarms.lastSpeak = nowTime;
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(
+        `¡Alarma! ¡${ringingAlarm.name}! ¡${ringingAlarm.name}! ¡Es la hora!`
+      );
+      utterance.lang = "es-ES";
+      utterance.volume = 1;
+      utterance.rate = 1.15;
+      utterance.pitch = 1.8;
+      speechSynthesis.speak(utterance);
+      bubble.textContent = `¡ALARMA! ${ringingAlarm.name.toUpperCase()} ⏰`;
+    }
+  }
+}
+
+mascot.addEventListener("mouseenter", () => {
+  if (ringingAlarm) {
+    mascot.classList.remove("alarm-ringing");
+    say(`Alarma de ${ringingAlarm.name} apagada. ☁️`);
+    ringingAlarm = null;
+    checkAlarms.lastSpeak = 0;
+    checkAlarms.lastBeep = 0;
+  }
+});
+
+setInterval(checkAlarms, 1000);
+updateAlarmList();
 
 </script>
 
