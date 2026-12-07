@@ -471,6 +471,28 @@
     border-radius: 999px;
   }
 
+  .gemini-search {
+    display: flex;
+    gap: 6px;
+    margin: 0 14px 14px;
+  }
+
+  .gemini-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid #d8ccff;
+    background: white;
+    color: #3a3350;
+    font-size: 13px;
+  }
+
+  .gemini-search button {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
   .controls button.listening {
     background: linear-gradient(135deg, #ff5d73, #ff9770);
     animation: pulse 1.2s infinite;
@@ -721,6 +743,11 @@
 
   <div class="controls mic-controls">
     <button id="micButton">🎤 Hablar</button>
+  </div>
+
+  <div class="gemini-search">
+    <input id="geminiQuery" type="text" placeholder="Busca en Gemini" autocomplete="off">
+    <button id="geminiSearchButton">Buscar</button>
   </div>
 
   <div class="alarm-popup hidden" id="alarmPanel">
@@ -1180,6 +1207,63 @@ micButton.addEventListener("click", () => {
 
   recognition.start();
 });
+
+  // Buscador de Gemini mediante Cloudflare Worker
+  const geminiQuery = document.getElementById("geminiQuery");
+  const geminiSearchButton = document.getElementById("geminiSearchButton");
+  const GEMINI_WORKER_URL = "https://mochi-gemini.buenanuevas.workers.dev";
+
+  async function searchGemini() {
+    const query = geminiQuery.value.trim();
+    if (!query) {
+      say("Escribe algo para buscar en Gemini.");
+      return;
+    }
+    bubble.textContent = "Buscando en Gemini…";
+    say("Buscando en Gemini…");
+    try {
+      const response = await fetch(GEMINI_WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          pregunta: query
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        bubble.textContent = "No he podido buscar en Gemini ahora.";
+        say("No he podido buscar en Gemini ahora.");
+        return;
+      }
+
+      const candidate = data.candidates && data.candidates[0];
+      const parts = candidate && candidate.content && candidate.content.parts;
+      const text = parts && parts.map(part => part.text || "").join(" ").trim();
+
+      if (text) {
+        bubble.textContent = text;
+        say(text);
+      } else {
+        bubble.textContent = "No he encontrado respuesta.";
+        say("No he encontrado respuesta.");
+      }
+    } catch (error) {
+      bubble.textContent = "No he podido conectarme con Gemini.";
+      say("No he podido conectarme con Gemini.");
+    }
+  }
+
+  geminiSearchButton.addEventListener("click", searchGemini);
+  geminiQuery.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      searchGemini();
+    }
+  });
 
 // Radio online mediante Radio Browser
 const radioAudio = document.getElementById("radioAudio");
