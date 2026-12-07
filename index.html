@@ -1234,19 +1234,16 @@ micButton.addEventListener("click", () => {
 
       const data = await response.json();
 
-      if (!response.ok) {
-        bubble.textContent = "No he podido buscar en Gemini ahora.";
-        say("No he podido buscar en Gemini ahora.");
+      if (!response.ok || data.error) {
+        const mensaje = data.error || "No he podido buscar en Gemini ahora.";
+        bubble.textContent = mensaje;
+        say(mensaje);
         return;
       }
 
-      const candidate = data.candidates && data.candidates[0];
-      const parts = candidate && candidate.content && candidate.content.parts;
-      const text = parts && parts.map(part => part.text || "").join(" ").trim();
-
-      if (text) {
-        bubble.textContent = text;
-        say(text);
+      if (data.respuesta) {
+        bubble.textContent = data.respuesta;
+        say(data.respuesta);
       } else {
         bubble.textContent = "No he encontrado respuesta.";
         say("No he encontrado respuesta.");
