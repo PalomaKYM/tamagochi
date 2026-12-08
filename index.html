@@ -221,12 +221,28 @@
   .bubble {
     margin: 4px 14px 16px;
     min-height: 42px;
+    max-height: 180px;
+    overflow-y: auto;
     padding: 10px 12px;
     border-radius: 16px;
     background: #f4f0ff;
     font-size: 13px;
     line-height: 1.4;
     text-align: center;
+    word-break: break-word;
+  }
+
+  .bubble::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .bubble::-webkit-scrollbar-thumb {
+    background: #c9bfff;
+    border-radius: 6px;
+  }
+
+  .bubble::-webkit-scrollbar-track {
+    background: transparent;
   }
 
   .controls {
@@ -580,6 +596,41 @@
       color: white;
       font-weight: 600;
       cursor: pointer;
+    }
+  
+
+    /* Buscador dentro del tamaño inicial de Mochi */
+    #geminiQuery {
+      width: 100%;
+      max-width: 260px;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      font-size: 14px;
+      border-radius: 12px;
+      border: 1px solid #d8cfc4;
+    }
+
+    #geminiSearchButton {
+      width: auto;
+      max-width: 120px;
+      padding: 8px 12px;
+      font-size: 14px;
+      border-radius: 12px;
+      border: none;
+      background: #7c5cff;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .gemini-search {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
     }
   </style>
 </head>
@@ -1184,6 +1235,20 @@ micButton.addEventListener("click", () => {
       bubble.textContent = "Pensando…";
       micButton.textContent = "🎤 Pensando…";
 
+      const lowerHeard = (heard || "").toLowerCase();
+      if (
+        lowerHeard.includes("qué puedes hacer") ||
+        lowerHeard.includes("que puedes hacer") ||
+        lowerHeard.includes("qué sabes hacer") ||
+        lowerHeard.includes("que sabes hacer")
+      ) {
+        const reply = "Puedo hacer esto:\n\n- Música: di “pon música pop”, “pon música rock”, “pon música jazz” o “para la música”.\n\n- Buscar: di “busca gatos” o “busca recetas”.\n\n- Gafas: di “gafas”.\n\n- Bufanda: di “bufanda”.\n\n- Lazo: di “lazo”.\n\n- Corona: di “corona”.\n\n- Hora: di “qué hora es”.\n\n- Alarmas: di “pon alarma a las 7” o “quita alarmas”.\n\n- Cálculos: di “cuánto es 2 más 2”.";
+        bubble.textContent = reply;
+        say(reply);
+        micButton.textContent = "🎤 Hablar";
+        return;
+      }
+
       try {
         const response = await fetch(
           "https://mochi-gemini.buenanuevas.workers.dev",
@@ -1213,7 +1278,14 @@ micButton.addEventListener("click", () => {
           }
         } else {
           if (data.error) {
-            reply = data.error;
+            const msg = (data.error || "").toLowerCase();
+            if (msg.includes("high demand") || msg.includes("service_unavailable") || msg.includes("overloaded")) {
+              reply = "En estos momentos no puedo pensar. Espera unos minutos.";
+            } else if (msg.includes("rate limit") || msg.includes("resource_exhausted")) {
+              reply = "He llegado al límite gratuito. Espera un minuto.";
+            } else {
+              reply = data.error;
+            }
           } else if (data.respuesta) {
             reply = data.respuesta;
           } else {
@@ -1804,7 +1876,14 @@ async function openMochiPip() {
             }
           } else {
             if (data.error) {
-              reply = data.error;
+              const msg = (data.error || "").toLowerCase();
+              if (msg.includes("high demand") || msg.includes("service_unavailable") || msg.includes("overloaded")) {
+                reply = "En estos momentos no puedo pensar. Espera unos minutos.";
+              } else if (msg.includes("rate limit") || msg.includes("resource_exhausted")) {
+                reply = "He llegado al límite gratuito. Espera un minuto.";
+              } else {
+                reply = data.error;
+              }
             } else if (data.respuesta) {
               reply = data.respuesta;
             } else {
@@ -2182,7 +2261,14 @@ updateAlarmList();
         let reply = "No he podido pensar una respuesta ahora mismo.";
 
         if (data.error) {
-          reply = data.error;
+          const msg = (data.error || "").toLowerCase();
+          if (msg.includes("high demand") || msg.includes("service_unavailable") || msg.includes("overloaded")) {
+            reply = "En estos momentos no puedo pensar. Espera unos minutos.";
+          } else if (msg.includes("rate limit") || msg.includes("resource_exhausted")) {
+            reply = "He llegado al límite gratuito. Espera un minuto.";
+          } else {
+            reply = data.error;
+          }
         } else if (data.respuesta) {
           reply = data.respuesta;
         }
